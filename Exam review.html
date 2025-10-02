@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English 3 Spartan Review</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Lora:ital@0;1&display=swap');
+
+        :root {
+            --spartan-green: #004d26;
+            --spartan-light-green: #006b3f;
+            --spartan-white: #ffffff;
+            --spartan-grey: #f0f0f0;
+            --text-dark: #212121;
+            --correct-color: #2e7d32;
+            --incorrect-color: #c62828;
+            --disabled-grey: #bdbdbd;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, var(--spartan-grey) 0%, var(--spartan-white) 100%);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            margin: auto;
+            background: var(--spartan-white);
+            padding: 2rem 3rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 77, 38, 0.1);
+            text-align: center;
+        }
+
+        .header {
+            border-bottom: 3px solid var(--spartan-green);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: var(--spartan-green);
+            margin: 0;
+            font-weight: 700;
+        }
+        
+        .header h1::before {
+            content: '🛡️';
+            margin-right: 10px;
+        }
+
+        h2 {
+            font-family: 'Lora', serif;
+            color: var(--spartan-light-green);
+            font-size: 2rem;
+        }
+
+        p, blockquote {
+            font-family: 'Lora', serif;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .game-section {
+            display: none; /* Hidden by default */
+        }
+        
+        .game-section.active {
+            display: block;
+        }
+        
+        .progress-bar-container {
+            width: 100%;
+            background-color: var(--spartan-grey);
+            border-radius: 50px;
+            margin: 2rem 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 25px;
+            background: linear-gradient(90deg, var(--spartan-light-green) 0%, var(--spartan-green) 100%);
+            text-align: center;
+            line-height: 25px;
+            color: white;
+            border-radius: 50px;
+            transition: width 0.5s ease-in-out;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+        
+        button {
+            background-color: var(--spartan-green);
+            color: var(--spartan-white);
+            border: none;
+            padding: 12px 25px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 50px;
+            margin: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 77, 38, 0.2);
+            text-transform: uppercase;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 77, 38, 0.3);
+        }
+        
+        button:disabled {
+            background-color: var(--disabled-grey);
+            cursor: not-allowed;
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+        .options-container button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: var(--spartan-white);
+            color: var(--spartan-green);
+            border: 2px solid var(--spartan-green);
+            font-weight: 400;
+            text-transform: none;
+            box-shadow: none;
+        }
+        
+        .options-container button:hover {
+             background: var(--spartan-green);
+             color: var(--spartan-white);
+        }
+
+        .options-container button:disabled {
+            background-color: var(--disabled-grey);
+            border-color: var(--disabled-grey);
+            color: var(--spartan-white);
+        }
+        
+        .feedback {
+            font-style: italic;
+            margin-top: 1.5rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            min-height: 30px;
+        }
+
+        .correct { color: var(--correct-color); }
+        .incorrect { color: var(--incorrect-color); }
+
+        #completion-screen {
+            display: none;
+            padding: 3rem;
+            border: 5px double var(--correct-color);
+            background: linear-gradient(135deg, #e8f5e9, #ffffff);
+            border-radius: 12px;
+        }
+
+        #completion-code {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 2rem;
+            background-color: var(--spartan-white);
+            padding: 15px 25px;
+            border: 2px solid var(--spartan-green);
+            margin-top: 1rem;
+            display: inline-block;
+            border-radius: 8px;
+            color: var(--spartan-green);
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        /* Game 2: Rhetoric Sorter Styles */
+        #rhetoric-sorter-container {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 2rem;
+            gap: 1rem;
+        }
+        .rhetoric-bin {
+            width: 30%;
+            min-height: 150px;
+            border: 2px dashed var(--spartan-light-green);
+            padding: 10px;
+            border-radius: 8px;
+            background-color: var(--spartan-grey);
+        }
+        .rhetoric-bin h3 {
+            color: var(--spartan-green);
+            margin-top: 0;
+            font-family: 'Montserrat', sans-serif;
+        }
+        .rhetoric-quote {
+            background-color: var(--spartan-white);
+            padding: 10px;
+            margin: 10px 0;
+            cursor: grab;
+            border-radius: 5px;
+            border: 1px solid var(--disabled-grey);
+            font-size: 0.9rem;
+        }
+        .correctly-sorted {
+            border-color: var(--correct-color);
+            background-color: #e8f5e9;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>Spartan Review</h1>
+            <p>English 3 Final Exam Preparation</p>
+        </div>
+
+        <div class="progress-bar-container">
+            <div id="master-progress-bar" class="progress-bar">0%</div>
+        </div>
+
+        <div id="intro-screen" class="game-section active">
+            <h2>Welcome, Spartan!</h2>
+            <p>Conquer four challenges to master the material for your English 3 final. Victory awaits.</p>
+            <button onclick="startGame()">Begin Challenge</button>
+        </div>
+
+        <div id="game1-vocab" class="game-section">
+            <h2>Challenge 1: Crucible Vocabulary</h2>
+            <p id="vocab-question-text" style="font-size: 1.2rem; font-weight: 700; color: var(--spartan-green);"></p>
+            <div id="vocab-options-container" class="options-container"></div>
+            <div id="vocab-feedback" class="feedback"></div>
+            <button id="vocab-next-btn" style="display:none;" onclick="nextVocabQuestion()">Next</button>
+        </div>
+
+        <div id="game2-rhetoric" class="game-section">
+            <h2>Challenge 2: Rhetorical Skills</h2>
+            <p><strong>Part 1:</strong> Sort the quotes by their primary rhetorical appeal.</p>
+            <div id="rhetoric-quotes-pool"></div>
+            <div id="rhetoric-sorter-container">
+                <div id="logos" class="rhetoric-bin" ondrop="drop(event)" ondragover="allowDrop(event)"><h3>Logos (Logic)</h3></div>
+                <div id="pathos" class="rhetoric-bin" ondrop="drop(event)" ondragover="allowDrop(event)"><h3>Pathos (Emotion)</h3></div>
+                <div id="ethos" class="rhetoric-bin" ondrop="drop(event)" ondragover="allowDrop(event)"><h3>Ethos (Credibility)</h3></div>
+            </div>
+            <div id="rhetoric-feedback" class="feedback"></div>
+
+            <div id="parallelism-part" style="display:none; margin-top: 2rem;">
+                 <p><strong>Part 2:</strong> Choose the option that maintains parallel structure.</p>
+                 <p id="parallelism-question-text" style="font-size: 1.2rem;"></p>
+                 <div id="parallelism-options-container" class="options-container"></div>
+                 <div id="parallelism-feedback" class="feedback"></div>
+            </div>
+        </div>
+
+        <div id="game3-purpose" class="game-section">
+            <h2>Challenge 3: Declaration Decoder</h2>
+            <p>Analyze these foundational texts to determine their intent and impact.</p>
+            <p id="purpose-question-text" style="font-size: 1.2rem; font-weight: 700;"></p>
+            <blockquote id="purpose-quote-text" style="border-left: 4px solid var(--spartan-green); padding-left: 1rem; margin: 1rem 0; text-align: left; background: var(--spartan-grey); border-radius: 4px;"></blockquote>
+            <div id="purpose-options-container" class="options-container"></div>
+            <div id="purpose-feedback" class="feedback"></div>
+        </div>
+        
+        <div id="game4-fallacies" class="game-section">
+            <h2>Challenge 4: Unmask the Fallacies</h2>
+            <p>Identify the logical fallacy in each statement from the Salem court.</p>
+            <blockquote id="fallacy-quote-text" style="border-left: 4px solid var(--spartan-green); padding-left: 1rem; margin: 1rem; font-style: italic; background: var(--spartan-grey); border-radius: 4px;"></blockquote>
+            <div id="fallacy-options-container" class="options-container"></div>
+            <div id="fallacy-feedback" class="feedback"></div>
+        </div>
+
+        <div id="completion-screen">
+            <h2>🏆 Victory! 🏆</h2>
+            <p>You have conquered the Spartan Review! You are prepared for the final exam.</p>
+            <p>Screenshot this page, including the unique code below, as proof of your victory.</p>
+            <div id="completion-code"></div>
+        </div>
+    </div>
+
+<script>
+    // --- MASTER GAME STATE ---
+    let currentSection = 0;
+    const sections = ['intro-screen', 'game1-vocab', 'game2-rhetoric', 'game3-purpose', 'game4-fallacies'];
+    const progressChecks = [false, false, false, false];
+
+    function startGame() {
+        currentSection = 1;
+        showCurrentSection();
+        initVocabGame();
+    }
+    
+    function showCurrentSection() {
+        document.querySelectorAll('.game-section').forEach(sec => {
+            sec.classList.remove('active');
+        });
+        document.getElementById(sections[currentSection]).classList.add('active');
+    }
+    
+    function advanceToNextGame() {
+        if (currentSection < sections.length - 1) {
+            currentSection++;
+            showCurrentSection();
+            switch(sections[currentSection]) {
+                case 'game2-rhetoric': initRhetoricGame(); break;
+                case 'game3-purpose': initPurposeGame(); break;
+                case 'game4-fallacies': initFallacyGame(); break;
+            }
+        } else {
+            showCompletionScreen();
+        }
+    }
+
+    function updateMasterProgress() {
+        const completedCount = progressChecks.filter(Boolean).length;
+        const progressPercentage = (completedCount / progressChecks.length) * 100;
+        const progressBar = document.getElementById('master-progress-bar');
+        progressBar.style.width = progressPercentage + '%';
+        progressBar.textContent = Math.round(progressPercentage) + '%';
+
+        if (completedCount === progressChecks.length) {
+            setTimeout(showCompletionScreen, 1000);
+        }
+    }
+
+    // --- GAME 1: VOCABULARY ---
+    const vocabQuestions = [
+        { word: 'incredulously', definition: 'In a disbelieving manner', options: ['In a fierce manner', 'In a shy or timid manner', 'In a disbelieving manner', 'In a slow and tired manner'] },
+        { word: 'ordained', definition: 'Invested with ministerial or priestly functions', options: ['Available when required or promised', 'Of or relating to the profession of governing', 'Invested with ministerial or priestly functions', 'Concerned with promoting unity among religions'] },
+        { word: 'blasphemy', definition: 'The act of depriving something of its sacred character', options: ['The act of depriving something of its sacred character', 'Formal separation of an alliance', 'Formal entry into an organization', 'A delay in enforcing right or claiming privileges'] },
+        { word: 'falter', definition: 'The act of pausing uncertainly', options: ['The act of getting rid of something', 'The act of pausing uncertainly', 'The first in a series of actions', 'The act of supporting a cause'] },
+        { word: 'imperceptible', definition: 'Impossible or difficult to sense', options: ['Extremely pleasing', 'Of decisive importance', 'Divided into parts or portions', 'Impossible or difficult to sense'] }
+    ];
+    let currentVocabIndex = 0;
+
+    function initVocabGame() {
+        currentVocabIndex = 0;
+        displayVocabQuestion();
+    }
+
+    function displayVocabQuestion() {
+        const question = vocabQuestions[currentVocabIndex];
+        document.getElementById('vocab-question-text').textContent = `What is the meaning of "${question.word}"?`;
+        const optionsContainer = document.getElementById('vocab-options-container');
+        optionsContainer.innerHTML = '';
+        question.options.forEach(option => {
+            const button = document.createElement('button');
+            button.textContent = option;
+            button.onclick = () => checkVocabAnswer(option === question.definition, optionsContainer);
+            optionsContainer.appendChild(button);
+        });
+        document.getElementById('vocab-feedback').textContent = '';
+        document.getElementById('vocab-next-btn').style.display = 'none';
+    }
+
+    function checkVocabAnswer(isCorrect, container) {
+        const feedback = document.getElementById('vocab-feedback');
+        Array.from(container.children).forEach(button => button.disabled = true);
+        if (isCorrect) {
+            feedback.textContent = "Correct!";
+            feedback.className = 'feedback correct';
+        } else {
+            feedback.textContent = "Incorrect.";
+            feedback.className = 'feedback incorrect';
+        }
+        document.getElementById('vocab-next-btn').style.display = 'inline-block';
+    }
+
+    function nextVocabQuestion() {
+        currentVocabIndex++;
+        if (currentVocabIndex < vocabQuestions.length) {
+            displayVocabQuestion();
+        } else {
+            document.getElementById('vocab-feedback').textContent = "Vocabulary Challenge Cleared!";
+            document.getElementById('vocab-next-btn').textContent = "Next Challenge";
+            document.getElementById('vocab-next-btn').onclick = advanceToNextGame;
+            progressChecks[0] = true;
+            updateMasterProgress();
+        }
+    }
+
+    // --- GAME 2: RHETORIC & PARALLELISM ---
+    const rhetoricQuotes = [
+        { text: "'He has plundered our seas, ravaged our Coasts, burnt our towns...' - Declaration", appeal: 'pathos' },
+        { text: "'To prove this, let Facts be submitted to a candid world.' - Declaration", appeal: 'logos' },
+        { text: "'We...appealing to the Supreme Judge of the world for the rectitude of our intentions...' - Declaration", appeal: 'ethos' },
+        { text: "'There is no retreat but in submission and slavery! Our chains are forged!' - P. Henry", appeal: 'pathos' },
+        { text: "'Three millions of people, armed...are invincible by any force...' - P. Henry", appeal: 'logos' }
+    ];
+    let sortedCount = 0;
+
+    function initRhetoricGame() {
+        sortedCount = 0;
+        const pool = document.getElementById('rhetoric-quotes-pool');
+        pool.innerHTML = '';
+        rhetoricQuotes.forEach((q, index) => {
+            const div = document.createElement('div');
+            div.id = 'quote' + index;
+            div.className = 'rhetoric-quote';
+            div.textContent = q.text;
+            div.draggable = true;
+            div.ondragstart = drag;
+            div.dataset.appeal = q.appeal;
+            pool.appendChild(div);
+        });
+    }
+
+    function allowDrop(ev) { ev.preventDefault(); }
+    function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+
+    function drop(ev) {
+        ev.preventDefault();
+        const data = ev.dataTransfer.getData("text");
+        const quoteEl = document.getElementById(data);
+        const binEl = ev.target.closest('.rhetoric-bin');
+        const feedback = document.getElementById('rhetoric-feedback');
+
+        if (binEl && quoteEl.dataset.appeal === binEl.id) {
+            binEl.appendChild(quoteEl);
+            quoteEl.draggable = false;
+            quoteEl.style.cursor = 'default';
+            quoteEl.classList.add('correctly-sorted');
+            sortedCount++;
+            feedback.textContent = `Correct! ${sortedCount}/${rhetoricQuotes.length} sorted.`;
+            feedback.className = 'feedback correct';
+            if (sortedCount === rhetoricQuotes.length) {
+                feedback.textContent = 'All appeals identified! Now for parallelism.';
+                setTimeout(() => document.getElementById('parallelism-part').style.display = 'block', 1000);
+                initParallelismGame();
+            }
+        } else {
+            feedback.textContent = 'Incorrect appeal. Try again.';
+            feedback.className = 'feedback incorrect';
+        }
+    }
+
+    function initParallelismGame() {
+        document.getElementById('parallelism-question-text').innerHTML = "When Delores realized that her father had made lima beans and rice for dinner, she _________________________, claimed to feel nauseous, and excused herself from the table.";
+        const options = ['clutched her stomach', 'was clutching her stomach', 'did clutch her stomach', 'to clutch her stomach'];
+        const container = document.getElementById('parallelism-options-container');
+        container.innerHTML = '';
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.textContent = opt;
+            btn.onclick = () => checkParallelismAnswer(opt === 'clutched her stomach', container);
+            container.appendChild(btn);
+        });
+    }
+
+    function checkParallelismAnswer(isCorrect, container) {
+        const feedback = document.getElementById('parallelism-feedback');
+        Array.from(container.children).forEach(button => button.disabled = true);
+        const nextButton = document.createElement('button');
+        nextButton.textContent = "Next Challenge";
+        nextButton.onclick = advanceToNextGame;
+        
+        if (isCorrect) {
+            feedback.textContent = "Perfectly parallel! Challenge Cleared!";
+            feedback.className = 'feedback correct';
+        } else {
+            feedback.textContent = "That breaks the parallel structure. The correct answer was 'clutched her stomach'.";
+            feedback.className = 'feedback incorrect';
+        }
+
+        progressChecks[1] = true;
+        updateMasterProgress();
+        container.appendChild(nextButton);
+    }
+
+    // --- GAME 3: AUTHOR'S PURPOSE ---
+    const purposeQuestions = [
+        { 
+            question: "What is Patrick Henry's primary purpose in this excerpt?",
+            quote: "The war is inevitable and let it come! I repeat it, sir, let it come.",
+            answer: "To persuade the delegates to prepare for war",
+            options: ["To inform the delegates about British troop movements", "To entertain the audience with a dramatic story", "To persuade the delegates to prepare for war", "To analyze the history of colonial disputes"]
+        },
+        { 
+            question: "Who is the intended audience of Patrick Henry's speech?",
+            quote: "Sir, we are not weak if we make a proper use of those means which the God of nature hath placed in our power.",
+            answer: "The members of the Second Virginia Convention",
+            options: ["The King of Great Britain", "The general public of Virginia", "The members of the Second Virginia Convention", "A group of newspaper editors"]
+        },
+        { 
+            question: "What is the purpose of Jefferson's language in this passage from The Declaration of Independence?",
+            quote: "He has plundered our seas, ravaged our Coasts, burnt our towns, and destroyed the lives of our people.",
+            answer: "To provoke an emotional response",
+            options: ["To appeal to logic", "To make the argument more confusing", "To provoke an emotional response", "To diminish the credibility of the speaker"]
+        },
+        { 
+            question: "By listing many specific grievances against the King, what is Jefferson's main goal?",
+            quote: "He has refused his Assent to Laws... He has forbidden his Governors to pass Laws... He has dissolved Representative Houses...",
+            answer: "To provide logical proof for the necessity of independence",
+            options: ["To provide logical proof for the necessity of independence", "To show his superior writing skills", "To create a feeling of sadness and loss", "To establish his personal authority as a writer"]
+        }
+    ];
+    let currentPurposeIndex = 0;
+
+    function initPurposeGame() {
+        currentPurposeIndex = 0;
+        displayPurposeQuestion();
+    }
+    
+    function displayPurposeQuestion() {
+        const q = purposeQuestions[currentPurposeIndex];
+        document.getElementById('purpose-question-text').textContent = q.question;
+        document.getElementById('purpose-quote-text').textContent = `"${q.quote}"`;
+        const container = document.getElementById('purpose-options-container');
+        container.innerHTML = '';
+        q.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.textContent = opt;
+            btn.onclick = () => checkPurposeAnswer(opt === q.answer, container);
+            container.appendChild(btn);
+        });
+        document.getElementById('purpose-feedback').textContent = '';
+    }
+
+    function checkPurposeAnswer(isCorrect, container) {
+        const feedback = document.getElementById('purpose-feedback');
+        Array.from(container.children).forEach(button => button.disabled = true);
+        if (isCorrect) {
+            feedback.textContent = "Correct analysis!";
+            feedback.className = 'feedback correct';
+        } else {
+            feedback.textContent = `Incorrect. The best answer was '${purposeQuestions[currentPurposeIndex].answer}'`;
+            feedback.className = 'feedback incorrect';
+        }
+        
+        currentPurposeIndex++;
+        if (currentPurposeIndex < purposeQuestions.length) {
+            const nextBtn = document.createElement('button');
+            nextBtn.textContent = 'Next Question';
+            nextBtn.onclick = displayPurposeQuestion;
+            container.appendChild(nextBtn);
+        } else {
+            feedback.textContent += " You've decoded the documents. Challenge Cleared!";
+            progressChecks[2] = true;
+            updateMasterProgress();
+            const nextChallengeBtn = document.createElement('button');
+            nextChallengeBtn.textContent = 'Final Challenge';
+            nextChallengeBtn.onclick = advanceToNextGame;
+            container.appendChild(nextChallengeBtn);
+        }
+    }
+
+    // --- GAME 4: LOGICAL FALLACIES ---
+    const fallacyQuestions = [
+        { quote: "DANFORTH: ...it may well be that Mary Warren has been conquered by Satan... But if she speaks true, I bid you now drop your guile and confess...", fallacy: "False Dilemma", options: ["Ad Hominem", "Hasty Generalization", "False Dilemma", "Bandwagon"] },
+        { quote: "PROCTOR: It is not a child. Now hear me, sir... she were twice this year put out of this meetin‘ house for laughter during prayer.", fallacy: "Ad Hominem", options: ["Ad Hominem", "False Dilemma", "Bandwagon", "Appeal to Authority"] },
+        { quote: "DANFORTH: You are charging Abigail Williams with a marvelous cool plot to murder... This child would murder your wife?", fallacy: "Hasty Generalization", options: ["Hasty Generalization", "Ad Hominem", "False Dilemma", "Slippery Slope"] }
+    ];
+    let currentFallacyIndex = 0;
+
+    function initFallacyGame() {
+        currentFallacyIndex = 0;
+        displayFallacyQuestion();
+    }
+
+    function displayFallacyQuestion() {
+        const q = fallacyQuestions[currentFallacyIndex];
+        document.getElementById('fallacy-quote-text').textContent = q.quote;
+        const container = document.getElementById('fallacy-options-container');
+        container.innerHTML = '';
+        q.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.textContent = opt;
+            btn.onclick = () => checkFallacyAnswer(opt === q.fallacy, container);
+            container.appendChild(btn);
+        });
+        document.getElementById('fallacy-feedback').textContent = '';
+    }
+
+    function checkFallacyAnswer(isCorrect, container) {
+        const feedback = document.getElementById('fallacy-feedback');
+        Array.from(container.children).forEach(button => button.disabled = true);
+        if (isCorrect) {
+            feedback.textContent = "Correct! You've exposed the flawed logic.";
+            feedback.className = 'feedback correct';
+        } else {
+            feedback.textContent = `Not quite. This is an example of a ${fallacyQuestions[currentFallacyIndex].fallacy}.`;
+            feedback.className = 'feedback incorrect';
+        }
+
+        currentFallacyIndex++;
+        if (currentFallacyIndex < fallacyQuestions.length) {
+            const nextBtn = document.createElement('button');
+            nextBtn.textContent = 'Next Quote';
+            nextBtn.onclick = displayFallacyQuestion;
+            container.appendChild(nextBtn);
+        } else {
+            feedback.textContent += " Final Challenge Cleared!";
+            progressChecks[3] = true;
+            updateMasterProgress();
+        }
+    }
+
+
+    // --- COMPLETION SCREEN ---
+    function showCompletionScreen() {
+        document.querySelectorAll('.game-section').forEach(sec => sec.style.display = 'none');
+        document.querySelector('.progress-bar-container').style.display = 'none';
+
+        const completionScreen = document.getElementById('completion-screen');
+        completionScreen.style.display = 'block';
+        
+        const timestamp = new Date();
+        const dateStr = `${timestamp.getFullYear()}${(timestamp.getMonth()+1).toString().padStart(2, '0')}${timestamp.getDate().toString().padStart(2, '0')}`;
+        const randomStr = Math.random().toString(36).substring(2, 8).toUpperCase();
+        document.getElementById('completion-code').textContent = `OLCHS-${dateStr}-${randomStr}`;
+    }
+
+</script>
+</body>
+</html>
